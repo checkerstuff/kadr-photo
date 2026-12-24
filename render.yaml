@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: kadr-photo
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    autoDeployTrigger: commit

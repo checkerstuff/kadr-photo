@@ -1,0 +1,1 @@
+{"name":"kadr-photo","version":"1.0.0","type":"module","private":true,"engines":{"node":">=24"},"scripts":{"build":"node scripts/build.mjs","start":"node server.mjs","test":"node --test tests/*.test.mjs","validate":"node scripts/validate-artifact.mjs"}}

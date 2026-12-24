@@ -1,0 +1,9 @@
+data
+.git
+dist
+node_modules
+*.zip
+*.log
+.env*
+*.bundle
+.openai
