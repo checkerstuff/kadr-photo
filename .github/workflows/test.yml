@@ -1,0 +1,32 @@
+name: Проверка фотосети
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOMAIN: kadr.example.org
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка сценариев и конфигурации
+        run: |
+          bash -n scripts/deploy.sh
+          bash -n scripts/backup.sh
+          docker compose config --quiet
+      - name: Сборка и сетевые тесты двух аккаунтов
+        run: docker compose build app
+      - name: Проверка Caddy без выпуска сертификата
+        run: docker compose run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Проверка базы, копирования и повторного запуска
+        run: |
+          docker compose up -d --wait --wait-timeout 90 app
+          bash scripts/backup.sh
+          tar -tzf backups/*.tar.gz | grep 'kadr.db$'
+          docker compose up -d --wait --wait-timeout 90 app
+      - name: Журнал при сбое
+        if: failure()
+        run: docker compose logs --tail=80
