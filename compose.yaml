@@ -1,9 +1,20 @@
+name: kadr
 services:
   app:
     build: .
     volumes:
       - photos:/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 8s
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "3"
     environment:
       PUBLIC_URL: https://${DOMAIN:?Set DOMAIN in .env}
   proxy:
@@ -18,7 +29,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - certificates:/data
     depends_on:
-      - app
+      app:
+        condition: service_healthy
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "3"
 volumes:
   photos:
   certificates:

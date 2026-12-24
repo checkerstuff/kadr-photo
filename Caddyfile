@@ -1,3 +1,7 @@
 {$DOMAIN} {
+  request_body {
+    max_size 4MB
+  }
+  encode zstd gzip
   reverse_proxy app:3080
 }

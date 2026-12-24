@@ -34,6 +34,7 @@ test('Фотосеть — два пользователя и гость',async 
  }
  const a=client(),b=client(),anon=client(),user={login:'one',password:'Example-6789'};
  await t.test('Лента, стили и демонстрационные снимки',async()=>{
+  assert.deepEqual(await (await fetch(origin+'/healthz')).json(),{status:'ok'});
   assert.equal((await anon()).posts.length,6);
   for(const path of ['/','/app.js','/style.css','/icon.svg','/img/photo0','/img/face1'])assert.equal((await fetch(origin+path)).status,200);
   await anon('profile',{name:'Test',bio:''},401,{'oai-authenticated-user-id':'spoof'});

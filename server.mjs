@@ -63,6 +63,12 @@ async function handle(input){
  const origin=configured||('http://'+input.headers.host);
  const url=new URL(input.url,origin);
  if(url.origin!==origin)return error('Неверный адрес');
+ if(url.pathname==='/healthz' && input.method==='GET'){
+  try{
+   sql.prepare('SELECT id FROM profiles LIMIT 1').get();
+   return Response.json({status:'ok'},{headers:{'Cache-Control':'no-store'}});
+  }catch{return error('Сервис временно недоступен',503)}
+ }
  const headers=new Headers(input.headers);
  headers.delete('oai-authenticated-user-id');
  if(input.method==='POST'&&(headers.get('origin')!==origin||headers.get('x-kadr')!=='1'))return error('Запрос отклонён',403);
